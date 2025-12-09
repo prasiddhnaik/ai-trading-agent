@@ -1,0 +1,119 @@
+# AI Trading Agent Configuration
+
+trading:
+  mode: paper  # paper, backtest, live
+  capital: 100000
+  symbols:
+    - AAPL
+    - MSFT
+    - GOOGL
+    - TSLA
+    - SPY
+  
+risk:
+  max_position_size_pct: 5.0  # Max 5% per position
+  max_total_exposure_pct: 80.0  # Max 80% capital deployed
+  max_daily_loss_pct: 3.0  # Stop trading if down 3% in a day
+  max_drawdown_pct: 15.0
+  leverage_limit: 1.0  # No leverage by default
+  stop_loss_pct: 2.0  # Per-trade stop loss
+  take_profit_pct: 6.0  # Per-trade take profit (3:1 R:R)
+
+execution:
+  order_type: limit  # market, limit, stop
+  spread_threshold: 0.02  # Max spread % to accept
+  min_volume: 100000  # Minimum daily volume
+  slippage_model: conservative  # conservative, moderate, aggressive
+  avoid_market_open_mins: 5  # Don't trade first 5 mins
+  avoid_market_close_mins: 5  # Don't trade last 5 mins
+
+strategy:
+  mode: hybrid  # rule_based, ml, hybrid
+  
+  rule_based:
+    fast_ma_period: 20
+    slow_ma_period: 50
+    rsi_period: 14
+    rsi_oversold: 30
+    rsi_overbought: 70
+    volume_ma_period: 20
+    min_volume_ratio: 1.2
+  
+  ml:
+    model_type: xgboost  # xgboost, lightgbm, neural_net
+    features:
+      - returns_1
+      - returns_5
+      - returns_15
+      - rsi
+      - macd
+      - bb_position
+      - volume_ratio
+      - volatility
+      - atr
+    lookback_periods: 100
+    prediction_threshold: 0.6  # Confidence threshold
+    retrain_frequency_days: 7
+  
+  signal_weights:
+    rule_based: 0.3
+    ml_model: 0.7
+
+data:
+  timeframe: 5min  # 1min, 5min, 15min, 1h, 1d
+  history_days: 365
+  update_frequency_seconds: 60
+  
+  sources:
+    primary: alpaca  # alpaca, binance, yfinance
+    backup: yfinance
+
+features:
+  technical_indicators:
+    - sma_20
+    - sma_50
+    - ema_12
+    - ema_26
+    - rsi_14
+    - macd
+    - bb_upper
+    - bb_middle
+    - bb_lower
+    - atr_14
+    - adx_14
+    - obv
+  
+  regime_detection:
+    volatility_window: 20
+    trend_window: 50
+    volume_window: 20
+
+backtest:
+  start_date: "2022-01-01"
+  end_date: "2024-12-01"
+  commission: 0.001  # 0.1% per trade
+  slippage: 0.0005  # 0.05%
+  
+monitoring:
+  dashboard_port: 8050
+  update_frequency_seconds: 5
+  
+  alerts:
+    daily_loss_limit: true
+    position_size_breach: true
+    data_feed_down: true
+    strategy_stopped: true
+    high_pnl_moves: true
+    
+  alert_channels:
+    - console
+    - telegram
+    # - discord
+    # - email
+
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR
+  file: logs/trading_agent.log
+  max_file_size_mb: 100
+  backup_count: 10
+
