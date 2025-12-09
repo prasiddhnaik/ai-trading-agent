@@ -32,7 +32,7 @@ class OpenRouterSettings(BaseModel):
     base_url: HttpUrl = Field(
         default="https://openrouter.ai/api/v1", alias="OPENROUTER_BASE_URL"
     )
-    model: str = Field(default="openrouter/auto", alias="OPENROUTER_MODEL")
+    model: str = Field(default="deepseek/deepseek-chat", alias="OPENROUTER_MODEL")
     http_referer: str | None = Field(default=None, alias="HTTP_REFERER")
     x_title: str | None = Field(default=None, alias="X_TITLE")
 
